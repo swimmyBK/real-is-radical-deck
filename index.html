@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real is Radical — Tonal Modulation</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/black.css" id="theme">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/monokai.css">
+
+  <style>
+    :root {
+      --r-background-color: #0a0a0a;
+      --r-main-font: 'Inter', system-ui, sans-serif;
+      --r-main-font-size: 36px;
+      --r-main-color: #f5f5f5;
+      --r-heading-font: 'Playfair Display', Georgia, serif;
+      --r-heading-color: #f5f5f5;
+      --r-heading-font-weight: 700;
+      --r-heading-text-transform: none;
+      --r-heading-letter-spacing: -0.02em;
+      --r-link-color: #FF6719;
+      --r-link-color-hover: #ff8a4c;
+      --r-selection-background-color: #FF6719;
+      --r-selection-color: #f5f5f5;
+      --r-code-font: 'JetBrains Mono', monospace;
+
+      --brand-primary: #FF6719;
+      --brand-secondary: #ff8a4c;
+      --brand-accent: #FF6719;
+      --brand-bg: #0a0a0a;
+      --brand-text: #f5f5f5;
+      --brand-muted: #777777;
+      --brand-dark: #141414;
+    }
+
+    .reveal .slides section {
+      text-align: left;
+      padding: 48px 72px;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      text-transform: none;
+      letter-spacing: -0.02em;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; align-items: start; }
+    .split-60-40 { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: start; }
+    .split-40-60 { display: grid; grid-template-columns: 2fr 3fr; gap: 48px; align-items: start; }
+
+    /* Title slide */
+    .slide-title { text-align: left; }
+    .slide-title h1 {
+      font-size: 3.6em;
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.2em;
+    }
+    .slide-title .subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.3em;
+      color: var(--brand-muted);
+      font-weight: 300;
+      letter-spacing: 0;
+    }
+    .slide-title .meta {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7em;
+      color: var(--brand-muted);
+      margin-top: 2em;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    /* Zone labels */
+    .zone-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.55em;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--brand-primary);
+      margin-bottom: 0.5em;
+      display: block;
+    }
+
+    .zone-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6em;
+      font-weight: 700;
+      color: rgba(255, 103, 25, 0.08);
+      position: absolute;
+      right: 72px;
+      top: 40px;
+      line-height: 1;
+    }
+
+    /* Quote cards for examples */
+    .example-card {
+      background: var(--brand-dark);
+      border-left: 3px solid var(--brand-primary);
+      padding: 16px 24px;
+      margin: 8px 0;
+      font-size: 0.82em;
+      line-height: 1.5;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .example-card.dim {
+      border-left-color: rgba(255, 103, 25, 0.3);
+      color: var(--brand-muted);
+    }
+
+    /* Meme-style examples — lowercase, casual */
+    .meme-card {
+      background: var(--brand-dark);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 18px 24px;
+      margin: 6px 0;
+      font-size: 0.78em;
+      line-height: 1.5;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      color: #cccccc;
+    }
+
+    .meme-card strong, .meme-card em {
+      color: var(--brand-text);
+    }
+
+    /* Product UI mockup style */
+    .ui-example {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.8em;
+    }
+    .ui-example .ui-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75em;
+      color: var(--brand-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      min-width: 200px;
+      flex-shrink: 0;
+    }
+    .ui-example .ui-copy {
+      color: var(--brand-text);
+    }
+
+    /* Spectrum visualization */
+    .spectrum-bar {
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, var(--brand-primary), rgba(255, 103, 25, 0.15));
+      border-radius: 3px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .spectrum-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6em;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--brand-muted);
+      margin-bottom: 8px;
+    }
+    .spectrum-zone {
+      background: var(--brand-dark);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+    }
+    .spectrum-zone .zone-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6em;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--brand-primary);
+      margin-bottom: 12px;
+    }
+    .spectrum-zone .zone-quote {
+      font-size: 0.75em;
+      line-height: 1.5;
+      color: #cccccc;
+      font-style: italic;
+    }
+
+    /* Percentage badge */
+    .pct-badge {
+      display: inline-block;
+      background: var(--brand-primary);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65em;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    /* Divider */
+    .divider { width: 60px; height: 4px; background: var(--brand-primary); margin: 20px 0; border-radius: 2px; }
+    .muted { color: var(--brand-muted); }
+    .small { font-size: 0.7em; }
+    .orange { color: var(--brand-primary); }
+
+    /* Blockquote */
+    .reveal blockquote {
+      border-left: 4px solid var(--brand-primary);
+      padding: 24px 32px;
+      margin: 24px 0;
+      font-style: italic;
+      font-size: 1.05em;
+      background: rgba(255,255,255,0.02);
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Table */
+    .reveal table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.72em;
+    }
+    .reveal table th {
+      background: rgba(255, 103, 25, 0.15);
+      color: var(--brand-primary);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8em;
+      letter-spacing: 0.06em;
+      border-bottom: 2px solid rgba(255, 103, 25, 0.3);
+    }
+    .reveal table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Slide numbers */
+    .reveal .slide-number { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--brand-muted); }
+
+    /* Override centered defaults */
+    .reveal .slides { text-align: left; }
+
+    /* Print */
+    @media print {
+      .reveal .slides section { page-break-after: always; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+
+    /* Slide-specific: concern slide accent bar */
+    .accent-bar-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--brand-primary);
+    }
+
+    /* Movement slide: big quote */
+    .big-quote {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.8em;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    /* Fix slide — final call */
+    .fix-rule {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.6em;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--brand-text);
+    }
+    .fix-rule .orange {
+      color: var(--brand-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ============================================
+           SLIDE 1: TITLE
+           ============================================ -->
+      <section class="slide-title">
+        <h1>Real is Radical</h1>
+        <div class="divider"></div>
+        <div class="subtitle">It's not one note. It's a dial.</div>
+        <div class="meta">Tonal Modulation &mdash; Substack ELT &mdash; April 2026</div>
+        <aside class="notes">Open with confidence. The deck itself proves the thesis — it starts irreverent and ends with gravitas. The structure IS the argument.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 2: THE CONCERN
+           ============================================ -->
+      <section>
+        <div class="accent-bar-top"></div>
+        <span class="zone-label">The concern</span>
+        <h2>You heard it at full volume.</h2>
+        <div style="max-width: 900px; margin-top: 32px;">
+          <p class="fragment" style="font-size: 0.9em; line-height: 1.6; color: #ccc;">Chris and Meenal heard "Real is Radical" in manifesto mode. Movement energy. Rally cry. Full volume.</p>
+          <p class="fragment" style="font-size: 0.9em; line-height: 1.6; color: #ccc;">That's the <span class="orange">ceiling</span>, not the floor.</p>
+          <p class="fragment" style="font-size: 0.9em; line-height: 1.6; color: #ccc;">The phrase has five registers. You've seen one.</p>
+          <p class="fragment" style="font-size: 1.1em; line-height: 1.6; color: var(--brand-text); font-weight: 500;">This deck starts where the brand lives <span class="orange">70% of the time</span>.</p>
+        </div>
+        <aside class="notes">Acknowledge the feedback directly. Don't defend — reframe. The problem isn't the phrase, it's the presentation. They only saw Zone 1. Show them the other four first.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 3: ZONE 5 — MEME / IRREVERENT
+           ============================================ -->
+      <section>
+        <section>
+          <div class="zone-number">5</div>
+          <span class="zone-label">Zone 5 &mdash; Meme / Irreverent</span>
+          <h2>The internet voice.</h2>
+          <p style="color: var(--brand-muted); font-size: 0.85em; max-width: 700px; margin-top: 8px;">Deadpan. Self-aware. Proves the phrase doesn't take itself too seriously&thinsp;&mdash;&thinsp;which is what makes the serious moments land harder.</p>
+          <div style="margin-top: 36px;">
+            <div class="meme-card fragment">real is radical <span class="muted">(posted from my couch in sweatpants)</span></div>
+            <div class="meme-card fragment">another day of not being <em>content</em></div>
+            <div class="meme-card fragment">this post was written by a human. we checked. it had typos.</div>
+            <div class="meme-card fragment">AI could never write something this unhinged</div>
+          </div>
+          <aside class="notes">Pause after the first card. Let each one land. These should get a laugh — that's the point. The phrase can be funny.</aside>
+        </section>
+        <section>
+          <div class="zone-number">5</div>
+          <span class="zone-label">Zone 5 &mdash; Meme / Irreverent (continued)</span>
+          <h2>More where that came from.</h2>
+          <div style="margin-top: 24px;">
+            <div class="meme-card fragment"><strong>substacky</strong> <span class="muted">(adj.)</span> &mdash; made with intention. also: slightly too long. see also: worth it.</div>
+            <div class="meme-card fragment">your favorite writer's favorite writer is on substack. sorry.</div>
+            <div class="meme-card fragment">we're not an algorithm. we're barely an app. but the writing slaps.</div>
+            <div class="meme-card fragment">not for everyone. literally. we checked.</div>
+            <div class="meme-card fragment">subscribe or don't. your inbox, your rules. <span class="muted">(but subscribe.)</span></div>
+            <div class="meme-card fragment">we built a social network where people read. chaos.</div>
+            <div class="meme-card fragment">you scrolled past 47 ads to get here. real ones know.</div>
+            <div class="meme-card fragment">the opposite of slop is a person who gives a shit</div>
+          </div>
+          <aside class="notes">Don't read all of these aloud. Let the room scan. The density is the point — this register is generative. You could make 50 of these. The phrase has endless flex at this level.</aside>
+        </section>
+      </section>
+
+      <!-- ============================================
+           SLIDE 4: ZONE 4 — TAKE A STAND
+           ============================================ -->
+      <section>
+        <div class="zone-number">4</div>
+        <span class="zone-label">Zone 4 &mdash; Take a Stand</span>
+        <h2>The brand with a spine.</h2>
+        <p style="color: var(--brand-muted); font-size: 0.85em; max-width: 700px; margin-top: 8px;">Pointed. Opinionated. Draws lines without explaining itself. This is where "Real is Radical" becomes competitive weaponry.</p>
+        <div style="margin-top: 36px;">
+          <div class="example-card fragment">Instagram is for the curated ones. We're for the real ones.</div>
+          <div class="example-card fragment">Your feed is 50% AI. You just can't tell which half.</div>
+          <div class="example-card fragment">They optimize for watch time. We optimize for worth-your-time.</div>
+          <div class="example-card fragment">0% fee. 0% soul. Do the math.</div>
+          <div class="example-card fragment">Every subscription is a side-eye at the algorithm.</div>
+          <div class="example-card fragment">We don't have an AI content policy. We have a human content platform.</div>
+          <div class="example-card fragment">TikTok is a slot machine. Substack is a bookshelf. Choose your metaphor.</div>
+        </div>
+        <aside class="notes">This is the register for social, for competitive moments, for brand campaigns. It's sharp but not mean. It draws a line — then lets the reader decide which side they're on. "0% fee. 0% soul." is probably the one they'll remember.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 5: ZONE 3 — WARM / HUMAN
+           ============================================ -->
+      <section>
+        <div class="zone-number">3</div>
+        <span class="zone-label">Zone 3 &mdash; Warm / Human</span>
+        <h2>Generous, not grandiose.</h2>
+        <p style="color: var(--brand-muted); font-size: 0.85em; max-width: 700px; margin-top: 8px;">The onboarding voice. The push notification. The moment after someone subscribes.</p>
+        <div style="margin-top: 36px;">
+          <div class="example-card fragment" style="border-left-color: #4ade80;">Welcome. You just backed someone to be themselves.</div>
+          <div class="example-card fragment" style="border-left-color: #4ade80;">Your subscription matters more than you think. Ask the writer.</div>
+          <div class="example-card fragment" style="border-left-color: #4ade80;">3 people subscribed to you today. The network is working.</div>
+          <div class="example-card fragment" style="border-left-color: #4ade80;">Someone just said "thank you" in their subscriber note. That's what this is for.</div>
+          <div class="example-card fragment" style="border-left-color: #4ade80;">You don't have to post today. The real ones will still be here tomorrow.</div>
+          <div class="example-card fragment" style="border-left-color: #4ade80;">Your readers read 74% of your last post. That's not engagement. That's attention.</div>
+        </div>
+        <aside class="notes">This is where the brand earns trust. Not through declarations — through care. "You don't have to post today" is anti-hustle-culture in seven words. The green accent shifts the visual temperature. Warmer.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 6: ZONE 2 — PRODUCT / IN-APP
+           ============================================ -->
+      <section>
+        <div class="zone-number">2</div>
+        <span class="zone-label">Zone 2 &mdash; Product / In-App</span>
+        <h2>The brand disappears into usefulness.</h2>
+        <p style="color: var(--brand-muted); font-size: 0.85em; max-width: 700px; margin-top: 8px; margin-bottom: 36px;">Functional copy that carries the philosophy without performing it.</p>
+        <div class="ui-example fragment">
+          <span class="ui-label">Discover page</span>
+          <span class="ui-copy">People worth paying attention to.</span>
+        </div>
+        <div class="ui-example fragment">
+          <span class="ui-label">Empty state</span>
+          <span class="ui-copy">Your feed is yours. Start with one real one.</span>
+        </div>
+        <div class="ui-example fragment">
+          <span class="ui-label">Subscribe prompt</span>
+          <span class="ui-copy">Back this writer.</span>
+        </div>
+        <div class="ui-example fragment">
+          <span class="ui-label">Recommendations</span>
+          <span class="ui-copy">Writers you'll actually read.</span>
+        </div>
+        <div class="ui-example fragment">
+          <span class="ui-label">Notes CTA</span>
+          <span class="ui-copy">Say something you mean.</span>
+        </div>
+        <div class="ui-example fragment">
+          <span class="ui-label">Compound dashboard</span>
+          <span class="ui-copy">Here's what the network built for you this month.</span>
+        </div>
+        <div class="ui-example fragment">
+          <span class="ui-label">AI disclosure badge</span>
+          <span class="ui-copy">Written by a human. On purpose.</span>
+        </div>
+        <aside class="notes">This is the register Chris cares about most — product. Every line here has a product implication. "Back this writer" reframes "Subscribe" as patronage. "Say something you mean" is a Notes CTA that IS the brand strategy. The philosophy is in the UX copy, not above it.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 7: ZONE 1 — MOVEMENT
+           ============================================ -->
+      <section data-background-color="#111111">
+        <div class="zone-number" style="color: rgba(255,103,25,0.12);">1</div>
+        <span class="zone-label">Zone 1 &mdash; Movement</span>
+        <h2 style="margin-bottom: 40px;">The 10%.</h2>
+        <div class="big-quote fragment" style="max-width: 850px;">
+          "Real is radical. The world doesn't need a different tech company making choices for you."
+        </div>
+        <div class="fragment" style="margin-top: 40px;">
+          <div class="example-card" style="border-left-color: var(--brand-primary);">In a world of infinite content, a human thought is a radical act.</div>
+        </div>
+        <div class="fragment" style="margin-top: 16px;">
+          <div class="example-card" style="border-left-color: var(--brand-primary);">Real ones recognize real ones.</div>
+        </div>
+        <p class="fragment muted small" style="margin-top: 40px;">This register is for Best's speeches. The brand film. The annual letter.<br>Not for Tuesday.</p>
+        <aside class="notes">Now the gravitas arrives — and it hits differently because they've seen the meme version, the sharp version, the warm version, and the product version first. This is the surprise, not the default. That's the fix.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 8: THE SPECTRUM
+           ============================================ -->
+      <section>
+        <span class="zone-label">The Spectrum</span>
+        <h2>Five registers. One phrase.</h2>
+        <div style="margin-top: 40px;">
+          <div class="spectrum-labels">
+            <span>Meme</span>
+            <span>Take a Stand</span>
+            <span>Warm</span>
+            <span>Product</span>
+            <span>Movement</span>
+          </div>
+          <div class="spectrum-bar"></div>
+        </div>
+        <div class="grid-2" style="margin-top: 40px; gap: 20px;">
+          <div class="spectrum-zone fragment">
+            <div class="zone-name">Where we live 70% of the time</div>
+            <div class="zone-quote">"this post was written by a human. we checked. it had typos."</div>
+            <div style="margin-top: 12px;">
+              <div class="zone-quote">"Your feed is 50% AI."</div>
+            </div>
+            <div style="margin-top: 12px;">
+              <div class="zone-quote">"Back this writer."</div>
+            </div>
+          </div>
+          <div class="spectrum-zone fragment">
+            <div class="zone-name">The big moments &thinsp;<span class="pct-badge">10%</span></div>
+            <div class="zone-quote" style="font-family: 'Playfair Display', Georgia, serif; font-size: 0.85em;">"Real is radical. The world doesn't need a different tech company making choices for you."</div>
+          </div>
+        </div>
+        <p class="fragment muted small" style="margin-top: 32px;">The rule: zones 2&ndash;4 carry the daily load. Zone 1 is reserved for the moments that matter. Zone 5 is for the internet.</p>
+        <aside class="notes">This is the summary slide. The 70/10 split is the key takeaway. Most brand communications are NOT manifestos. They're push notifications, social posts, product copy, onboarding flows. The phrase works everywhere — but it doesn't sound the same everywhere.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 9: THE PROOF
+           ============================================ -->
+      <section>
+        <span class="zone-label">The Proof</span>
+        <h2>"Think Different" had the same problem.</h2>
+        <div class="split-60-40" style="margin-top: 36px;">
+          <div>
+            <p class="fragment" style="font-size: 0.88em; line-height: 1.6; color: #ccc;">The campaign was a manifesto. "Here's to the crazy ones." Full gravitas. Full volume.</p>
+            <p class="fragment" style="font-size: 0.88em; line-height: 1.6; color: #ccc;">But the <em>phrase</em> showed up on billboards with Einstein. On product boxes. In retail. As a meme. As a punchline. As shorthand.</p>
+            <p class="fragment" style="font-size: 0.88em; line-height: 1.6; color: #ccc;">Nobody called it too serious because they <span class="orange">saw it across registers</span>.</p>
+            <div class="divider fragment"></div>
+            <p class="fragment" style="font-size: 0.95em; line-height: 1.6; color: var(--brand-text); font-weight: 500;">"Real is Radical" has the same structural property: two common words in unexpected combination. It can be a toast, a caption, a badge, a punchline, a dare.</p>
+          </div>
+          <div class="fragment" style="background: var(--brand-dark); border-radius: 12px; padding: 32px;">
+            <p style="font-family: 'JetBrains Mono', monospace; font-size: 0.55em; text-transform: uppercase; letter-spacing: 0.15em; color: var(--brand-primary); margin-bottom: 16px;">Structural comparison</p>
+            <table>
+              <tr>
+                <th></th>
+                <th>Think Different</th>
+                <th>Real is Radical</th>
+              </tr>
+              <tr>
+                <td class="muted">Form</td>
+                <td>Adj + Adj</td>
+                <td>Adj + Adj</td>
+              </tr>
+              <tr>
+                <td class="muted">Tension</td>
+                <td>Cerebral &times; Rebellious</td>
+                <td>Authentic &times; Extreme</td>
+              </tr>
+              <tr>
+                <td class="muted">Manifesto</td>
+                <td>Crazy ones</td>
+                <td>Real ones</td>
+              </tr>
+              <tr>
+                <td class="muted">Meme-able</td>
+                <td style="color: #4ade80;">Yes</td>
+                <td style="color: #4ade80;">Yes</td>
+              </tr>
+              <tr>
+                <td class="muted">Product</td>
+                <td>On every box</td>
+                <td>In every CTA</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <aside class="notes">This is the precedent slide. It answers "has this ever been done before?" with the most successful brand campaign of all time. The structural comparison table makes it concrete. Two common words. Unexpected combination. Five registers.</aside>
+      </section>
+
+      <!-- ============================================
+           SLIDE 10: THE FIX
+           ============================================ -->
+      <section data-background-color="#111111">
+        <div style="display: flex; flex-direction: column; justify-content: center; min-height: 70vh;">
+          <span class="zone-label">The Fix</span>
+          <div class="fix-rule fragment" style="margin-top: 24px;">
+            Lead with the <span class="orange">meme</span>.<br>
+            Let the gravitas arrive as the <span class="orange">surprise</span>.
+          </div>
+          <div class="divider fragment" style="margin-top: 40px;"></div>
+          <p class="fragment" style="font-size: 1.0em; color: #ccc; margin-top: 24px; max-width: 700px;">
+            Flip the deck. We just did.
+          </p>
+        </div>
+        <aside class="notes">Land it. The deck itself is the proof — they experienced the modulation. They laughed at slide 3, felt the edge at slide 4, felt cared for at slide 5, saw the product at slide 6, and then the manifesto hit different because it was earned. That's the fix. Not a new phrase. A new order.</aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/markdown/markdown.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      controls: true,
+      progress: true,
+      center: false,
+      transition: 'fade',
+      transitionSpeed: 'default',
+      backgroundTransition: 'fade',
+      pdfSeparateFragments: false,
+      width: 1920,
+      height: 1080,
+      margin: 0.04,
+      plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
+    });
+  </script>
+</body>
+</html>
